@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(echo Node not found:*)",
+      "Bash(tail:*)",
+      "Bash(cd /c/repo/song-app/app && npm run build 2>&1)",
+      "Bash(cd /c/repo/song-app/app && npm run dev 2>&1)",
+      "Bash(npm run:*)"
+    ]
+  }
+}

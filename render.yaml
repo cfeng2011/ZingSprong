@@ -2,11 +2,12 @@ services:
   - type: web
     name: zingsprong
     runtime: static
-    buildCommand: cd app && npm install && npm run build
+    rootDir: ./app
+    buildCommand: npm install && npm run build
     staticPublishPath: ./app/dist
     envVars:
       - key: NODE_VERSION
-        value: 20
+        value: "20"
     pullRequestPreviewsEnabled: true
     headers:
       - path: /*

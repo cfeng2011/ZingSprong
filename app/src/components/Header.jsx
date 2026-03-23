@@ -1,4 +1,6 @@
-export default function Header({ onHome }) {
+import { SONGS } from '../data/songs';
+
+export default function Header({ onHome, onSelect, currentSong }) {
   return (
     <header style={{
       position: 'sticky',
@@ -23,14 +25,43 @@ export default function Header({ onHome }) {
           alignItems: 'center',
           gap: 8,
           letterSpacing: '-0.3px',
+          flexShrink: 0,
         }}
       >
         <span style={{ fontSize: '1.5rem' }}>🐲</span>
         Zodiac Songs
       </button>
-      <span style={{ fontSize: '1.3rem' }}>
-        🐀🐂🐅🐇🐉🐍🐎🐐🐒🐓🐕🐖
-      </span>
+      <div style={{
+        display: 'flex',
+        gap: 2,
+        flexWrap: 'nowrap',
+        overflow: 'auto',
+      }}>
+        {SONGS.map(song => {
+          const isActive = currentSong && currentSong.id === song.id;
+          return (
+            <button
+              key={song.id}
+              onClick={() => onSelect(song)}
+              title={song.animal}
+              style={{
+                background: isActive ? song.color + '22' : 'none',
+                border: 'none',
+                borderRadius: 8,
+                padding: '2px 3px',
+                fontSize: '1.3rem',
+                cursor: 'pointer',
+                transition: 'all 0.2s',
+                transform: isActive ? 'scale(1.25)' : 'scale(1)',
+                filter: isActive ? 'drop-shadow(0 1px 4px ' + song.color + '88)' : 'none',
+                flexShrink: 0,
+              }}
+            >
+              {song.emoji}
+            </button>
+          );
+        })}
+      </div>
     </header>
   );
 }

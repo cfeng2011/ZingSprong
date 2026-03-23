@@ -19,7 +19,7 @@ export default function App() {
         opacity: showIntro ? 0 : 1,
         transition: 'opacity 0.5s ease 0.3s',
       }}>
-        <Header onHome={() => setCurrentSong(null)} />
+        <Header onHome={() => setCurrentSong(null)} onSelect={setCurrentSong} currentSong={currentSong} />
         {currentSong ? (
           <SongPage song={currentSong} onBack={() => setCurrentSong(null)} />
         ) : (

@@ -5,7 +5,14 @@
       "Bash(tail:*)",
       "Bash(cd /c/repo/song-app/app && npm run build 2>&1)",
       "Bash(cd /c/repo/song-app/app && npm run dev 2>&1)",
-      "Bash(npm run:*)"
+      "Bash(npm run:*)",
+      "Bash(git push:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(npm install:*)",
+      "WebFetch(domain:docs.render.com)",
+      "WebFetch(domain:render.com)",
+      "Bash(npx vite:*)"
     ]
   }
 }

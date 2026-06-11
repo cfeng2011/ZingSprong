@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
+import { useLang } from '../LanguageContext';
 
-function AudioPlayer({ src, color }) {
+function AudioPlayer({ src, color, onTime }) {
   const audioRef = useRef(null);
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -21,6 +22,11 @@ function AudioPlayer({ src, color }) {
       audio.pause();
     };
   }, []);
+
+  // Report playback state up for karaoke highlighting
+  useEffect(() => {
+    if (onTime) onTime(progress, duration, playing);
+  }, [progress, duration, playing, onTime]);
 
   function togglePlay() {
     const audio = audioRef.current;
@@ -57,11 +63,11 @@ function AudioPlayer({ src, color }) {
         <button
           onClick={togglePlay}
           style={{
-            width: 48, height: 48,
+            width: 64, height: 64,
             borderRadius: '50%',
             background: color,
             color: '#fff',
-            fontSize: '1.2rem',
+            fontSize: '1.6rem',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             flexShrink: 0,
             transition: 'transform 0.1s',
@@ -75,13 +81,13 @@ function AudioPlayer({ src, color }) {
           <div
             onClick={seek}
             style={{
-              height: 8, background: '#EEE', borderRadius: 4,
+              height: 10, background: '#EEE', borderRadius: 5,
               cursor: 'pointer', position: 'relative', overflow: 'hidden',
             }}
           >
             <div style={{
               height: '100%', width: `${pct}%`,
-              background: color, borderRadius: 4,
+              background: color, borderRadius: 5,
               transition: 'width 0.1s linear',
             }} />
           </div>
@@ -95,14 +101,14 @@ function AudioPlayer({ src, color }) {
   );
 }
 
-function getSections(song) {
+function getSections(song, t) {
   const sections = [
-    { label: 'Verse 1', key: 'verse1', icon: '🎵' },
-    { label: 'Chorus', key: 'chorus', icon: '⭐' },
-    { label: 'Verse 2', key: 'verse2', icon: '🎵' },
+    { label: `${t.verse} 1`, key: 'verse1', icon: '🎵' },
+    { label: t.chorus, key: 'chorus', icon: '⭐' },
+    { label: `${t.verse} 2`, key: 'verse2', icon: '🎵' },
   ];
-  if (song.bridge) sections.push({ label: 'Bridge', key: 'bridge', icon: '🌉' });
-  sections.push({ label: 'Chorus', key: 'chorus', icon: '⭐' });
+  if (song.bridge) sections.push({ label: t.bridge, key: 'bridge', icon: '🌉' });
+  sections.push({ label: t.chorus, key: 'chorus', icon: '⭐' });
   return sections;
 }
 
@@ -142,7 +148,9 @@ function playAnimalSound(song) {
   } catch (_) {}
 }
 
-function LyricsSection({ lines, label, icon, active, delay }) {
+function LyricsSection({ lines, nlLines, label, icon, active, delay, color, activeLine, showTranslation }) {
+  const isChorus = label.includes('Refrein') || label.includes('Chorus');
+  const isBridge = label.includes('Brug') || label.includes('Bridge');
   return (
     <div
       style={{
@@ -165,28 +173,56 @@ function LyricsSection({ lines, label, icon, active, delay }) {
           color: '#888',
         }}>{label}</span>
       </div>
-      {lines.map((line, i) => (
-        <p
-          key={i}
-          style={{
-            fontSize: '1.05rem',
-            fontWeight: 700,
-            lineHeight: 1.7,
-            color: '#2D2D2D',
-            paddingLeft: 12,
-            borderLeft: label === 'Chorus' ? '3px solid #FFB347' : label === 'Bridge' ? '3px solid #C3B1E1' : '3px solid #E0E0E0',
-            fontStyle: label === 'Bridge' ? 'italic' : 'normal',
-          }}
-        >
-          {line}
-        </p>
-      ))}
+      {lines.map((line, i) => {
+        const isActive = activeLine === i;
+        return (
+          <div
+            key={i}
+            style={{
+              paddingLeft: 12,
+              borderLeft: isChorus ? '3px solid #FFB347' : isBridge ? '3px solid #C3B1E1' : '3px solid #E0E0E0',
+              marginBottom: showTranslation ? 8 : 0,
+              background: isActive ? `${color}1A` : 'transparent',
+              borderRadius: isActive ? '0 10px 10px 0' : 0,
+              transition: 'background 0.3s',
+            }}
+          >
+            <p
+              style={{
+                fontSize: isActive ? '1.15rem' : '1.05rem',
+                fontWeight: isActive ? 900 : 700,
+                lineHeight: 1.7,
+                color: isActive ? color : '#2D2D2D',
+                fontStyle: isBridge ? 'italic' : 'normal',
+                transition: 'all 0.3s',
+              }}
+            >
+              {isActive ? '🎤 ' : ''}{line}
+            </p>
+            {showTranslation && nlLines && nlLines[i] && (
+              <p style={{
+                fontSize: '0.85rem',
+                fontWeight: 600,
+                color: '#999',
+                lineHeight: 1.5,
+                fontStyle: 'italic',
+                marginTop: -4,
+                paddingBottom: 4,
+              }}>
+                {nlLines[i]}
+              </p>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }
 
 export default function SongPage({ song, onBack }) {
+  const { lang, t } = useLang();
   const [soundPlaying, setSoundPlaying] = useState(false);
+  const [audioState, setAudioState] = useState({ progress: 0, duration: 0, playing: false });
   const bounceRef = useRef(null);
 
   useEffect(() => {
@@ -199,6 +235,26 @@ export default function SongPage({ song, onBack }) {
     setTimeout(() => setSoundPlaying(false), 900);
   }
 
+  const isNl = lang === 'nl' && song.nl;
+  const displayName = isNl ? song.nl.animal : song.animal;
+  const displaySound = isNl ? song.nl.sound : song.sound;
+  const displayTraits = isNl ? song.nl.traits : song.traits;
+
+  const sections = getSections(song, t);
+
+  // Karaoke: distribute all lyric lines evenly over the song duration
+  const lineCounts = sections.map(s => song[s.key].length);
+  const totalLines = lineCounts.reduce((a, b) => a + b, 0);
+  const { progress, duration, playing } = audioState;
+  const globalActive = playing && duration > 0
+    ? Math.min(totalLines - 1, Math.floor((progress / duration) * totalLines))
+    : -1;
+  const sectionOffsets = lineCounts.reduce((acc, n) => {
+    acc.offsets.push(acc.sum);
+    acc.sum += n;
+    return acc;
+  }, { offsets: [], sum: 0 }).offsets;
+
   return (
     <div style={{ maxWidth: 680, margin: '0 auto', padding: '24px 16px 60px' }}>
       {/* Back button */}
@@ -207,9 +263,9 @@ export default function SongPage({ song, onBack }) {
         style={{
           background: 'rgba(0,0,0,0.07)',
           borderRadius: 12,
-          padding: '10px 18px',
+          padding: '12px 20px',
           fontWeight: 800,
-          fontSize: '0.9rem',
+          fontSize: '1rem',
           color: '#555',
           marginBottom: 20,
           display: 'flex',
@@ -220,7 +276,7 @@ export default function SongPage({ song, onBack }) {
         onMouseEnter={e => (e.currentTarget.style.background = 'rgba(0,0,0,0.13)')}
         onMouseLeave={e => (e.currentTarget.style.background = 'rgba(0,0,0,0.07)')}
       >
-        ← All Animals
+        {t.backToAnimals}
       </button>
 
       {/* Hero card */}
@@ -263,7 +319,7 @@ export default function SongPage({ song, onBack }) {
             display: 'block',
             margin: '0 auto 12px',
           }}
-          title={`Tap to hear the ${song.animal}!`}
+          title={t.tapHint}
         >
           {song.emoji}
         </button>
@@ -275,7 +331,7 @@ export default function SongPage({ song, onBack }) {
           textShadow: '0 3px 12px rgba(0,0,0,0.3)',
           marginBottom: 6,
         }}>
-          The {song.animal}
+          {t.theAnimal} {displayName}
         </h1>
 
         <p style={{
@@ -284,12 +340,12 @@ export default function SongPage({ song, onBack }) {
           color: 'rgba(255,255,255,0.85)',
           marginBottom: 16,
         }}>
-          {song.sound}
+          {displaySound}
         </p>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
-          {song.traits.map(t => (
-            <span key={t} style={{
+          {displayTraits.map(tr => (
+            <span key={tr} style={{
               background: 'rgba(255,255,255,0.25)',
               borderRadius: 20,
               padding: '5px 14px',
@@ -298,7 +354,7 @@ export default function SongPage({ song, onBack }) {
               color: '#fff',
               backdropFilter: 'blur(4px)',
             }}>
-              {t}
+              {tr}
             </span>
           ))}
         </div>
@@ -306,7 +362,7 @@ export default function SongPage({ song, onBack }) {
 
       {/* Audio player */}
       {song.audioFile && (
-        <AudioPlayer src={song.audioFile} color={song.color} />
+        <AudioPlayer src={song.audioFile} color={song.color} onTime={(progress, duration, playing) => setAudioState({ progress, duration, playing })} />
       )}
 
       {/* Music info bar */}
@@ -345,22 +401,26 @@ export default function SongPage({ song, onBack }) {
       }}>
         <div style={{ marginBottom: 20 }}>
           <h2 style={{ fontSize: '1.2rem', fontWeight: 900, display: 'flex', alignItems: 'center', gap: 8 }}>
-            🎤 Lyrics
+            🎤 {t.lyrics}
           </h2>
           {song.songTitle && (
             <p style={{ fontSize: '0.82rem', color: '#aaa', fontWeight: 700, marginTop: 4 }}>
-              "{song.songTitle}"
+              "{song.songTitle}"{isNl ? ` — met Nederlandse ${t.translation}` : ''}
             </p>
           )}
         </div>
-        {getSections(song).map((section, i) => (
+        {sections.map((section, i) => (
           <LyricsSection
             key={i}
             lines={song[section.key]}
+            nlLines={isNl ? song.nl[section.key] : null}
             label={section.label}
             icon={section.icon}
             active
             delay={i * 60}
+            color={song.color}
+            activeLine={globalActive >= 0 ? globalActive - sectionOffsets[i] : -1}
+            showTranslation={!!isNl}
           />
         ))}
       </div>
@@ -373,7 +433,7 @@ export default function SongPage({ song, onBack }) {
         boxShadow: '0 4px 16px rgba(0,0,0,0.07)',
       }}>
         <h3 style={{ fontSize: '1rem', fontWeight: 900, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
-          📅 {song.animal} Years
+          📅 {displayName} {t.years}
         </h3>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
           {song.years.map(y => (
@@ -393,7 +453,7 @@ export default function SongPage({ song, onBack }) {
 
       {/* Tap hint */}
       <p style={{ textAlign: 'center', color: '#aaa', fontWeight: 600, fontSize: '0.8rem', marginTop: 20 }}>
-        {song.audioFile ? `Tap ${song.emoji} for a sound effect!` : `Tap the ${song.emoji} to hear a sound!`}
+        {song.emoji} {t.tapHint}
       </p>
     </div>
   );

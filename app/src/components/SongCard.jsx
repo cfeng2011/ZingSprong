@@ -1,7 +1,10 @@
 import { useState } from 'react';
+import { useLang } from '../LanguageContext';
 
 export default function SongCard({ song, onClick, delay = 0 }) {
+  const { lang } = useLang();
   const [hovered, setHovered] = useState(false);
+  const displayName = lang === 'nl' && song.nl ? song.nl.animal : song.animal;
 
   return (
     <button
@@ -36,7 +39,7 @@ export default function SongCard({ song, onClick, delay = 0 }) {
         textShadow: '0 2px 8px rgba(0,0,0,0.25)',
         letterSpacing: '-0.2px',
       }}>
-        {song.animal}
+        {displayName}
       </span>
       <span style={{
         fontSize: '0.72rem',

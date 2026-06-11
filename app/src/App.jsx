@@ -1,15 +1,17 @@
 import { useState } from 'react';
+import { LanguageProvider } from './LanguageContext';
 import Header from './components/Header';
 import Home from './components/Home';
 import SongPage from './components/SongPage';
 import VideoIntro from './components/VideoIntro';
+import EyeBreak from './components/EyeBreak';
 
 export default function App() {
   const [currentSong, setCurrentSong] = useState(null);
   const [showIntro, setShowIntro] = useState(true);
 
   return (
-    <>
+    <LanguageProvider>
       {showIntro && (
         <VideoIntro onComplete={() => setShowIntro(false)} />
       )}
@@ -26,6 +28,7 @@ export default function App() {
           <Home onSelect={setCurrentSong} />
         )}
       </div>
-    </>
+      <EyeBreak />
+    </LanguageProvider>
   );
 }

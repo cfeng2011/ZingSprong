@@ -1,14 +1,18 @@
 import { useState } from 'react';
 import { SONGS } from '../data/songs';
+import { useLang } from '../LanguageContext';
 import SongCard from './SongCard';
 import FindYourAnimal from './FindYourAnimal';
+import AnimalQuiz from './AnimalQuiz';
 
 export default function Home({ onSelect }) {
-  const [activeTab, setActiveTab] = useState('animals'); // 'animals' | 'find'
+  const { t } = useLang();
+  const [activeTab, setActiveTab] = useState('animals'); // 'animals' | 'find' | 'quiz'
 
   const tabs = [
-    { key: 'animals', label: '🐾 All Animals' },
-    { key: 'find', label: '🔮 Find Yours' },
+    { key: 'animals', label: t.tabAnimals },
+    { key: 'find', label: t.tabFind },
+    { key: 'quiz', label: t.tabQuiz },
   ];
 
   return (
@@ -32,7 +36,7 @@ export default function Home({ onSelect }) {
           marginBottom: 12,
           letterSpacing: '-0.5px',
         }}>
-          Chinese Zodiac Songs
+          {t.heroTitle}
         </h1>
         <p style={{
           fontSize: '1rem',
@@ -42,8 +46,7 @@ export default function Home({ onSelect }) {
           margin: '0 auto 28px',
           lineHeight: 1.6,
         }}>
-          12 original songs — one for each magical zodiac animal!
-          Sing along, find your animal, and learn about the Chinese zodiac.
+          {t.heroSubtitle}
         </p>
 
         {/* Tab bar */}
@@ -53,16 +56,18 @@ export default function Home({ onSelect }) {
           borderRadius: 16,
           padding: 4,
           gap: 4,
+          flexWrap: 'wrap',
+          justifyContent: 'center',
         }}>
           {tabs.map(tab => (
             <button
               key={tab.key}
               onClick={() => setActiveTab(tab.key)}
               style={{
-                padding: '10px 22px',
+                padding: '12px 22px',
                 borderRadius: 12,
                 fontWeight: 800,
-                fontSize: '0.9rem',
+                fontSize: '0.95rem',
                 transition: 'all 0.2s',
                 background: activeTab === tab.key
                   ? '#fff'
@@ -102,9 +107,9 @@ export default function Home({ onSelect }) {
             gap: 16,
           }}>
             {[
-              { icon: '🎵', title: '12 Original Songs', desc: 'One unique song per zodiac animal, with full lyrics' },
-              { icon: '🔮', title: 'Find Your Animal', desc: 'Enter your birth year to discover your zodiac sign' },
-              { icon: '🎤', title: 'Sing Along', desc: 'Read the lyrics and follow along — karaoke ready!' },
+              { icon: '🎵', title: t.infoSongsTitle, desc: t.infoSongsDesc },
+              { icon: '🔮', title: t.infoFindTitle, desc: t.infoFindDesc },
+              { icon: '🎤', title: t.infoSingTitle, desc: t.infoSingDesc },
             ].map(({ icon, title, desc }) => (
               <div key={title} style={{
                 background: '#fff',
@@ -123,6 +128,10 @@ export default function Home({ onSelect }) {
 
       {activeTab === 'find' && (
         <FindYourAnimal onSelect={onSelect} />
+      )}
+
+      {activeTab === 'quiz' && (
+        <AnimalQuiz onSelect={onSelect} />
       )}
     </div>
   );

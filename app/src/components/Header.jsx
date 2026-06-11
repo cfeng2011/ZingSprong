@@ -1,6 +1,8 @@
 import { SONGS } from '../data/songs';
+import { useLang } from '../LanguageContext';
 
 export default function Header({ onHome, onSelect, currentSong }) {
+  const { lang, toggleLang, t } = useLang();
   return (
     <header style={{
       position: 'sticky',
@@ -29,7 +31,25 @@ export default function Header({ onHome, onSelect, currentSong }) {
         }}
       >
         <span style={{ fontSize: '1.5rem' }}>🐲</span>
-        Zodiac Songs
+        {t.appTitle}
+      </button>
+      <button
+        onClick={toggleLang}
+        title={lang === 'nl' ? 'Switch to English' : 'Schakel naar Nederlands'}
+        style={{
+          background: '#fff',
+          border: '2px solid #FFE4B5',
+          borderRadius: 12,
+          padding: '6px 12px',
+          fontSize: '1rem',
+          fontWeight: 800,
+          cursor: 'pointer',
+          flexShrink: 0,
+          marginLeft: 8,
+          marginRight: 8,
+        }}
+      >
+        {lang === 'nl' ? '🇬🇧 EN' : '🇳🇱 NL'}
       </button>
       <div style={{
         display: 'flex',

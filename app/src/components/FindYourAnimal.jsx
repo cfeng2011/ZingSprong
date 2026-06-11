@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { getZodiacAnimal } from '../data/songs';
+import { useLang } from '../LanguageContext';
 
 export default function FindYourAnimal({ onSelect }) {
+  const { lang, t } = useLang();
   const [year, setYear] = useState('');
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
@@ -10,7 +12,7 @@ export default function FindYourAnimal({ onSelect }) {
   function handleFind() {
     const y = parseInt(year, 10);
     if (!y || y < 1900 || y > 2100) {
-      setError('Please enter a valid year (1900–2100)');
+      setError(t.findError);
       setResult(null);
       return;
     }
@@ -35,10 +37,10 @@ export default function FindYourAnimal({ onSelect }) {
       margin: '0 auto',
     }}>
       <h2 style={{ fontSize: '1.5rem', fontWeight: 900, marginBottom: 8, textAlign: 'center' }}>
-        🔮 Find Your Zodiac Animal!
+        {t.findTitle}
       </h2>
       <p style={{ textAlign: 'center', color: '#666', marginBottom: 20, fontWeight: 600, fontSize: '0.9rem' }}>
-        Enter your birth year to discover your animal
+        {t.findSubtitle}
       </p>
 
       <div style={{ display: 'flex', gap: 10 }}>
@@ -47,7 +49,7 @@ export default function FindYourAnimal({ onSelect }) {
           value={year}
           onChange={e => setYear(e.target.value)}
           onKeyDown={handleKey}
-          placeholder="e.g. 2008"
+          placeholder={t.findPlaceholder}
           min="1900"
           max="2100"
           style={{
@@ -75,7 +77,7 @@ export default function FindYourAnimal({ onSelect }) {
           onMouseDown={e => (e.currentTarget.style.transform = 'scale(0.95)')}
           onMouseUp={e => (e.currentTarget.style.transform = 'scale(1)')}
         >
-          Find! ✨
+          {t.findButton}
         </button>
       </div>
 
@@ -96,10 +98,10 @@ export default function FindYourAnimal({ onSelect }) {
         >
           <div style={{ fontSize: '5rem', marginBottom: 8 }}>{result.emoji}</div>
           <h3 style={{ fontSize: '1.6rem', fontWeight: 900, color: '#fff', textShadow: '0 2px 8px rgba(0,0,0,0.3)' }}>
-            You are the {result.animal}!
+            {t.youAre} {lang === 'nl' && result.nl ? result.nl.animal : result.animal}!
           </h3>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, justifyContent: 'center', margin: '12px 0' }}>
-            {result.traits.map(t => (
+            {(lang === 'nl' && result.nl ? result.nl.traits : result.traits).map(t => (
               <span key={t} style={{
                 background: 'rgba(255,255,255,0.3)',
                 borderRadius: 20,
@@ -113,7 +115,7 @@ export default function FindYourAnimal({ onSelect }) {
             ))}
           </div>
           <p style={{ color: 'rgba(255,255,255,0.9)', fontWeight: 600, fontSize: '0.85rem', marginBottom: 16 }}>
-            Your years: {result.years.filter(y => y >= 1960 && y <= 2043).join(' · ')}
+            {t.yourYears} {result.years.filter(y => y >= 1960 && y <= 2043).join(' · ')}
           </p>
           <button
             onClick={() => onSelect(result)}
@@ -129,7 +131,7 @@ export default function FindYourAnimal({ onSelect }) {
             onMouseDown={e => (e.currentTarget.style.transform = 'scale(0.95)')}
             onMouseUp={e => (e.currentTarget.style.transform = 'scale(1)')}
           >
-            🎵 Hear My Song!
+            {t.hearMySong}
           </button>
         </div>
       )}
